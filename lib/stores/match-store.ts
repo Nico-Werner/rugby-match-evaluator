@@ -1,5 +1,8 @@
+'use client';
+
 import { create } from 'zustand';
 import type { StatField } from '../data/stat-definitions';
+import { recordMatchLog } from '@/lib/services/match-logs';
 
 type LogEntry = {
   id: string;
@@ -13,6 +16,7 @@ type LogEntry = {
 type FieldState = Record<string, { value: number; lastUpdated: number | null }>;
 
 type MatchState = {
+  matchId: string | null;
   startedAt: number | null;
   elapsedBeforePause: number;
   isRunning: boolean;
@@ -26,17 +30,30 @@ type MatchState = {
   togglePeriod: () => void;
   applyDelta: (field: StatField, delta: number) => void;
   toggleBoolean: (field: StatField) => void;
+  setMatchContext: (matchId: string | null) => void;
 };
 
 const now = () => Date.now();
 
 export const useMatchStore = create<MatchState>((set, get) => ({
+  matchId: null,
   startedAt: null,
   elapsedBeforePause: 0,
   isRunning: false,
   currentPeriod: 1,
   fields: {},
   logs: [],
+  setMatchContext: (matchId) => {
+    set({
+      matchId,
+      startedAt: null,
+      elapsedBeforePause: 0,
+      isRunning: false,
+      currentPeriod: 1,
+      fields: {},
+      logs: []
+    });
+  },
   start: () => {
     const { startedAt, isRunning } = get();
     if (startedAt || isRunning) return;
@@ -66,7 +83,7 @@ export const useMatchStore = create<MatchState>((set, get) => ({
     }),
   togglePeriod: () => set({ currentPeriod: get().currentPeriod === 1 ? 2 : 1 }),
   applyDelta: (field, delta) => {
-    const { fields, startedAt, elapsedBeforePause, currentPeriod, logs } = get();
+    const { fields, startedAt, elapsedBeforePause, currentPeriod, logs, matchId } = get();
     const current = fields[field.id]?.value ?? 0;
     const newValue = current + delta;
     const timestampMs = (startedAt ? now() - startedAt : 0) + elapsedBeforePause;
@@ -91,6 +108,17 @@ export const useMatchStore = create<MatchState>((set, get) => ({
         }
       ]
     });
+
+    if (matchId) {
+      recordMatchLog(matchId, {
+        fieldId: field.id,
+        fieldLabel: field.label,
+        delta,
+        resultingValue: newValue,
+        timestampMs,
+        period: currentPeriod
+      });
+    }
   },
   toggleBoolean: (field) => {
     const { fields } = get();

@@ -1,5 +1,6 @@
 'use client';
 
+import 'firebaseui/dist/firebaseui.css';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';

@@ -1,21 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { MatchRecord } from '@/lib/types/match';
-import { subscribeToMatches } from '@/lib/services/matches';
+import { useCachedMatches } from '@/lib/stores/matches-cache';
 
 export function MatchesList() {
-  const [matches, setMatches] = useState<MatchRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = subscribeToMatches((records) => {
-      setMatches(records);
-      setLoading(false);
-    });
-    return unsubscribe;
-  }, []);
+  const { matches, loading } = useCachedMatches();
 
   if (loading) {
     return <p className="text-sm text-slate-500">Cargando partidos...</p>;

@@ -5,12 +5,15 @@ export type StatField = {
   label: string;
   kind: FieldKind;
   description?: string;
+  tone?: 'positive' | 'negative';
+  hideLabel?: boolean;
 };
 
 export type StatTable = {
   id: string;
   title: string;
-  fields: StatField[];
+  fields?: StatField[];
+  pairedRows?: StatFieldPair[];
 };
 
 export type StatCategory = {
@@ -21,12 +24,18 @@ export type StatCategory = {
 };
 
 const boolean = (id: string, label: string): StatField => ({ id, label, kind: 'boolean' });
-const counter = (id: string, label: string, description?: string): StatField => ({
+const counter = (id: string, label: string, description?: string, tone?: 'positive' | 'negative'): StatField => ({
   id,
   label,
   kind: 'counter',
-  description
+  description,
+  tone
 });
+
+export type StatFieldPair = {
+  label: string;
+  fields: StatField[];
+};
 
 export const STAT_STRUCTURE: StatCategory[] = [
   {
@@ -37,107 +46,177 @@ export const STAT_STRUCTURE: StatCategory[] = [
       {
         id: 'salidas-recepcion',
         title: 'Salidas (Recepción)',
-        fields: [
-          counter('salidas-recepcion-objetivo-ganar-territorio', 'Objetivo: Ganar Territorio'),
-          counter('salidas-recepcion-recepcion-50-ganadas', 'Recepción 50 Ganadas'),
-          counter('salidas-recepcion-recepcion-50-perdidas', 'Recepción 50 Perdidas'),
-          counter('salidas-recepcion-recepcion-22-ganadas', 'Recepción 22 Ganadas'),
-          counter('salidas-recepcion-recepcion-22-perdidas', 'Recepción 22 Perdidas'),
-          boolean('salidas-recepcion-recuperar-posesion', 'Recuperar la posesión'),
-          boolean('salidas-recepcion-primer-tackle', '1er Tackle efectivo')
+        pairedRows: [
+          {
+            label: 'Recepción (50)',
+            fields: [
+              counter('salidas-recepcion-50-ganada', 'Ganada', undefined, 'positive'),
+              counter('salidas-recepcion-50-perdida', 'Perdida', undefined, 'negative')
+            ]
+          },
+          {
+            label: 'Recepción (22 / ingoal)',
+            fields: [
+              counter('salidas-recepcion-22-ganada', 'Ganada', undefined, 'positive'),
+              counter('salidas-recepcion-22-perdida', 'Perdida', undefined, 'negative')
+            ]
+          }
         ]
       },
       {
         id: 'salidas-propias',
-        title: 'Salidas (Propias)',
-        fields: [
-          counter('salidas-propias-ganadas', 'Ganadas'),
-          counter('salidas-propias-perdidas', 'Perdidas'),
-          counter('salidas-propias-represas', 'Reposiciones efectivas'),
-          boolean('salidas-propias-objetivo-recuperar', 'Objetivo: Recuperar'),
-          boolean('salidas-propias-disputa', 'Disputa (empujar)'),
-          counter('salidas-propias-penales', '0 Penales')
+        title: 'Salidas (A favor)',
+        pairedRows: [
+          {
+            label: 'Recuperar posesión',
+            fields: [
+              counter('salidas-propias-recuperada', 'Recuperada', undefined, 'positive'),
+              counter('salidas-propias-perdida', 'Perdida', undefined, 'negative')
+            ]
+          },
+          {
+            label: '1er tackle efectivo',
+            fields: [
+              counter('salidas-propias-tackle-si', 'Sí', undefined, 'positive'),
+              counter('salidas-propias-tackle-no', 'No', undefined, 'negative')
+            ]
+          }
         ]
       },
       {
         id: 'scrum-propios',
         title: 'Scrum Propios',
-        fields: [
-          counter('scrum-propios-ganados', 'Ganados'),
-          counter('scrum-propios-perdidos', 'Perdidos'),
-          boolean('scrum-propios-seguridad', 'Objetivo: Seguridad/Estabilidad'),
-          boolean('scrum-propios-sin-penales', '0 Penales')
-        ]
+        pairedRows: [
+          {
+            label: 'Posesión',
+            fields: [
+              counter('scrum-propios-posesion-ganada', 'Ganada', undefined, 'positive'),
+              counter('scrum-propios-posesion-perdida', 'Perdida', undefined, 'negative')
+            ]
+          }
+        ],
+        fields: [counter('scrum-propios-penales', 'Penales', undefined, 'negative')]
       },
       {
         id: 'scrum-rival',
         title: 'Scrum Rival',
-        fields: [
-          counter('scrum-rival-recuperadas', 'Recuperadas'),
-          counter('scrum-rival-perdidas', 'Perdidas'),
-          boolean('scrum-rival-recuperar', 'Objetivo: Recuperar'),
-          boolean('scrum-rival-disputa', 'Disputa con la Pletora'),
-          counter('scrum-rival-penales', '0 Penales')
-        ]
+        pairedRows: [
+          {
+            label: 'Recuperar',
+            fields: [
+              counter('scrum-rival-recuperada', 'Recuperada', undefined, 'positive'),
+              counter('scrum-rival-perdida', 'Perdida', undefined, 'negative')
+            ]
+          },
+          {
+            label: 'Empuje positivo',
+            fields: [
+              counter('scrum-rival-empuje-si', 'Sí', undefined, 'positive'),
+              counter('scrum-rival-empuje-no', 'No', undefined, 'negative')
+            ]
+          }
+        ],
+        fields: [counter('scrum-rival-penales', 'Penales', undefined, 'negative')]
       },
       {
         id: 'line-propios',
         title: 'Line Propios',
-        fields: [
-          counter('line-propios-ganados', 'Ganados'),
-          counter('line-propios-perdidos', 'Perdidos'),
-          boolean('line-propios-objetivo-line', 'Objetivo: Obtención en el line'),
-          boolean('line-propios-buena-mala', 'Line Buena/Mala')
+        pairedRows: [
+          {
+            label: 'Posesión',
+            fields: [
+              counter('line-propios-posesion-ganada', 'Ganada', undefined, 'positive'),
+              counter('line-propios-posesion-perdida', 'Perdida', undefined, 'negative')
+            ]
+          },
+          {
+            label: 'Obtención',
+            fields: [
+              counter('line-propios-obtencion-buena', 'Buena', undefined, 'positive'),
+              counter('line-propios-obtencion-mala', 'Mala', undefined, 'negative')
+            ]
+          }
         ]
       },
       {
         id: 'line-rival',
         title: 'Line Rival',
-        fields: [
-          counter('line-rival-recuperadas', 'Recuperadas'),
-          counter('line-rival-perdidas', 'Perdidas'),
-          boolean('line-rival-recuperar', 'Objetivo: Recuperar'),
-          boolean('line-rival-disputa', 'Disputa con la Pletora'),
-          counter('line-rival-penales', '0 Penales')
+        pairedRows: [
+          {
+            label: 'Recuperar',
+            fields: [
+              counter('line-rival-recuperada', 'Recuperada', undefined, 'positive'),
+              counter('line-rival-perdida', 'Perdida', undefined, 'negative')
+            ]
+          },
+          {
+            label: 'Disputa',
+            fields: [
+              counter('line-rival-disputa-si', 'Sí', undefined, 'positive'),
+              counter('line-rival-disputa-no', 'No', undefined, 'negative')
+            ]
+          }
         ]
       },
       {
         id: 'maul-propios',
         title: 'Maul Propios',
-        fields: [
-          counter('maul-propios-avanza', 'Avanza'),
-          counter('maul-propios-no-avanza', 'No Avanza'),
-          boolean('maul-propios-objetivo-avanzar', 'Objetivo: Avanzar en el maul (2 mts)'),
-          counter('maul-propios-penales', '0 Penales')
-        ]
+        pairedRows: [
+          {
+            label: 'Avanzar',
+            fields: [
+              counter('maul-propios-avanza', 'Avanza', undefined, 'positive'),
+              counter('maul-propios-no-avanza', 'No avanza', undefined, 'negative')
+            ]
+          }
+        ],
+        fields: [counter('maul-propios-penales', 'Penales', undefined, 'negative')]
       },
       {
         id: 'maul-rival',
         title: 'Maul Rival',
-        fields: [
-          counter('maul-rival-ganados', 'Ganados'),
-          counter('maul-rival-perdidos', 'Perdidos'),
-          boolean('maul-rival-frenar', 'Objetivo: Frenar el maul'),
-          counter('maul-rival-penales', '0 Penales')
-        ]
+        pairedRows: [
+          {
+            label: 'Frenado',
+            fields: [
+              counter('maul-rival-frenado-si', 'Sí', undefined, 'positive'),
+              counter('maul-rival-frenado-no', 'No', undefined, 'negative')
+            ]
+          }
+        ],
+        fields: [counter('maul-rival-penales', 'Penales', undefined, 'negative')]
       },
       {
         id: 'lanzamientos-propios',
         title: 'Lanzamientos Propios',
-        fields: [
-          counter('lanzamientos-propios-ganada', 'Ganada'),
-          counter('lanzamientos-propios-perdida', 'Perdida'),
-          boolean('lanzamientos-propios-objetivo-genera', 'Ganar la línea de ventaja en la 1ra fase'),
-          boolean('lanzamientos-propios-objetivo-conservar', 'Conservar la posesión avanzando en ataque')
+        pairedRows: [
+          {
+            label: 'Ganar línea de ventaja',
+            fields: [
+              counter('lanzamientos-propios-linea-ganada', 'Ganada', undefined, 'positive'),
+              counter('lanzamientos-propios-linea-perdida', 'Perdida', undefined, 'negative')
+            ]
+          },
+          {
+            label: 'Conservar posesión',
+            fields: [
+              counter('lanzamientos-propios-conservar-si', 'Sí', undefined, 'positive'),
+              counter('lanzamientos-propios-conservar-no', 'No', undefined, 'negative')
+            ]
+          }
         ]
       },
       {
         id: 'lanzamientos-rival',
         title: 'Lanzamientos Rival',
-        fields: [
-          counter('lanzamientos-rival-no-quiebre', 'No Quiebre'),
-          counter('lanzamientos-rival-quiebre', 'Quiebre'),
-          boolean('lanzamientos-rival-impedir-1fase', 'Impedir quiebres en 1ra/2da/3ra fase')
+        pairedRows: [
+          {
+            label: 'Impedir quiebres (≤ 3 fases)',
+            fields: [
+              counter('lanzamientos-rival-no-quiebre', 'No quiebre', undefined, 'positive'),
+              counter('lanzamientos-rival-quiebre', 'Quiebre', undefined, 'negative')
+            ]
+          }
         ]
       }
     ]

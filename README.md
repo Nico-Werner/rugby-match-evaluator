@@ -25,6 +25,10 @@ The app exposes:
 - `lib/stores/match-store.ts` holds the local timer/log state (periods, logs, field totals).
 - Components under `components/match` render reusable controls (timer, tables, fields).
 - PWA configuration lives in `next.config.mjs` plus `public/manifest.json` and icons.
+- Performance hints:
+  - FirebaseUI CSS/JS only load on `/login`, keeping the main dashboard bundle smaller.
+  - `lib/stores/matches-cache.ts` caches the Firestore matches subscription so navigating back to `/matches` reuses existing data instantly.
+  - Match stat sections/rows are memoized to minimize re-rendering when timers/logs update.
 
 ## Environment Variables
 Create `.env.local` based on `.env.example` with your Firebase web app config:
@@ -51,6 +55,7 @@ Optional server-side exports (Sheets/Firebase Admin) live in the same file but *
 - `users` — created on first login; contains `role` used to gate SUPER_ADMIN access.
 - `groups` — `{ name, defaultPeriodMinutes, coaches[], managers[] }`.
 - `teams` — `{ name, groupId, coaches[], managers[] }`.
+- `matches/{matchId}/logs` — each stat tap persists `{ fieldId, fieldLabel, delta, resultingValue, period, timestampMs }`.
 
 ### Firestore Rules (iteration 2)
 During development you can use:

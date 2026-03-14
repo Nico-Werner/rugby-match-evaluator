@@ -8,10 +8,12 @@ import { MatchTimer } from '@/components/match/MatchTimer';
 import { STAT_STRUCTURE } from '@/lib/data/stat-definitions';
 import { StatCategorySection } from '@/components/match/StatCategorySection';
 import { defaultPeriodMinutes } from '@/lib/env';
+import { useMatchStore } from '@/lib/stores/match-store';
 
 export function MatchWorkspace({ matchId }: { matchId: string }) {
   const [match, setMatch] = useState<MatchRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const setMatchContext = useMatchStore((state) => state.setMatchContext);
 
   useEffect(() => {
     const ref = doc(db, 'matches', matchId);
@@ -21,6 +23,11 @@ export function MatchWorkspace({ matchId }: { matchId: string }) {
     });
     return unsubscribe;
   }, [matchId]);
+
+  useEffect(() => {
+    setMatchContext(matchId);
+    return () => setMatchContext(null);
+  }, [matchId, setMatchContext]);
 
   if (loading) {
     return <p className="text-sm text-slate-500">Cargando partido...</p>;

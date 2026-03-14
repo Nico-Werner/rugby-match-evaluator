@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StatCategory } from '@/lib/data/stat-definitions';
 import { StatTableCard } from './StatTableCard';
 
@@ -5,7 +6,7 @@ interface StatCategorySectionProps {
   category: StatCategory;
 }
 
-export function StatCategorySection({ category }: StatCategorySectionProps) {
+export const StatCategorySection = memo(function StatCategorySection({ category }: StatCategorySectionProps) {
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-3">
@@ -19,4 +20,4 @@ export function StatCategorySection({ category }: StatCategorySectionProps) {
       </div>
     </section>
   );
-}
+});

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import 'firebaseui/dist/firebaseui.css';
 import { AppShell } from '@/components/layout/AppShell';
 import { Providers } from './providers';
 
